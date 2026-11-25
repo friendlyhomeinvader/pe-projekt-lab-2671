@@ -3,6 +3,66 @@
         <h2 class="text-xl font-semibold text-gray-800">Reports / Audit</h2>
     </div>
 
+    <form class="bg-white rounded-md shadow p-4 mb-4 flex flex-wrap items-end gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Actor</label>
+            <input type="text" name="actor" value="{{ actor_q or '' }}"
+                   class="w-36 border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Action</label>
+            <input type="text" name="action" value="{{ action_q or '' }}"
+                   class="w-36 border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Entity type</label>
+            <input type="text" name="entity_type" value="{{ entity_type_q or '' }}"
+                   class="w-32 border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Entity ID</label>
+            <input type="number" name="entity_id" value="{{ entity_id_q if entity_id_q is not none else '' }}"
+                   class="w-24 border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Details</label>
+            <input type="text" name="details" value="{{ details_q or '' }}"
+                   class="w-40 border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">From</label>
+            <input type="date" name="date_from" value="{{ date_from_q.isoformat() if date_from_q else '' }}"
+                   class="border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">To</label>
+            <input type="date" name="date_to" value="{{ date_to_q.isoformat() if date_to_q else '' }}"
+                   class="border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+        </div>
+
+        <button
+            type="submit"
+            hx-get="{{ url_for('reports_audit_page') }}"
+            hx-include="closest form"
+            hx-target="#main-content"
+            hx-swap="innerHTML"
+            hx-push-url="true"
+            class="bg-blue-600 text-white text-sm font-medium px-3 py-2 rounded-md hover:bg-blue-700"
+        >
+            Search
+        </button>
+        <a
+            href="{{ url_for('reports_audit_page') }}"
+            hx-get="{{ url_for('reports_audit_page') }}"
+            hx-target="#main-content"
+            hx-swap="innerHTML"
+            hx-push-url="true"
+            class="text-sm font-medium text-gray-600 hover:text-gray-800 px-2 py-2"
+        >
+            Clear
+        </a>
+    </form>
+
     <table class="w-full text-sm text-left bg-white rounded-md shadow overflow-hidden">
         <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
             <tr>
@@ -28,7 +88,9 @@
             </tr>
             {% else %}
             <tr>
-                <td class="px-4 py-2 text-gray-500" colspan="5">No audit log entries yet.</td>
+                <td class="px-4 py-2 text-gray-500" colspan="5">
+                    {% if has_filters %}No audit log entries match these filters.{% else %}No audit log entries yet.{% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
