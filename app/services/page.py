@@ -13,8 +13,6 @@ def render_page(fragment_template, *, nav_groups, title, **context):
 
 
 def htmx_only(view_func):
-    """Reject a plain GET on a fragment-only endpoint that isn't backed by a real page."""
-
     @wraps(view_func)
     def wrapper(*args, **kwargs):
         if not request.headers.get("HX-Request"):

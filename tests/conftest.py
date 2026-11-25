@@ -31,18 +31,6 @@ def client(app):
 
 @pytest.fixture
 def login_as(client):
-    """Create a user with the given role and authenticate `client` as them.
-
-    Role-agnostic so any test can exercise role-gated routes/APIs without
-    each one hand-rolling a user + session. Returns the created `User`
-    (e.g. to assert ownership); the shared `client` fixture carries the
-    session cookie for subsequent requests.
-
-        def test_x(client, login_as):
-            user = login_as("REQUESTER")
-            response = client.get(...)
-    """
-
     def _login_as(role, *, password=DEFAULT_PASSWORD, **overrides):
         if not is_installed():
             mark_installed()

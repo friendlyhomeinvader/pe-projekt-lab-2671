@@ -26,17 +26,12 @@ class ApiContract:
 
 
 def _authed(contract, client, login_as):
-    """Log `client` in as a user satisfying `contract.required_role`, if any."""
     if contract.required_role:
         login_as(contract.required_role)
     return client
 
 
 def _preexisting_ids(contract, client, login_as):
-    """IDs already present in this resource's collection purely because of the
-    authentication required to test it (e.g. the admin's own row, when the
-    resource under test IS users). Empty for every resource other than the
-    actor's own."""
     if not contract.required_role:
         return client, set()
 

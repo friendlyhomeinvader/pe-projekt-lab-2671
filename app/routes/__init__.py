@@ -9,12 +9,14 @@ from app.routes.key_transaction import register_key_transaction_routes
 from app.routes.maintenance import register_maintenance_routes
 from app.routes.room import register_room_routes
 from app.routes.settings import register_settings_routes
+from app.routes.statistics import register_statistics_routes
 from app.routes.user import register_user_routes
 
 
 def register_routes(app):
     register_core_routes(app)
     register_audit_routes(app)
+    register_statistics_routes(app)
     register_user_routes(app)
     register_feature_routes(app)
     register_key_routes(app)

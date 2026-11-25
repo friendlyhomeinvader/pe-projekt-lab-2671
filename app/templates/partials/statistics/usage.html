@@ -1,0 +1,53 @@
+<div>
+    <div class="mb-8">
+        <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Daily usage</h3>
+        <table class="w-full text-sm text-left bg-white rounded-md shadow overflow-hidden">
+            <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+                <tr>
+                    <th class="px-4 py-2">Date</th>
+                    <th class="px-4 py-2">Events</th>
+                    <th class="px-4 py-2 w-1/2"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for row in daily.rows %}
+                <tr>
+                    <td class="px-4 py-2 whitespace-nowrap">{{ row.date.strftime("%Y-%m-%d") }}</td>
+                    <td class="px-4 py-2">{{ row.count }}</td>
+                    <td class="px-4 py-2">
+                        <div class="bg-gray-100 rounded-sm h-2">
+                            <div class="bg-blue-500 rounded-sm h-2" style="width: {{ (row.count / daily.max * 100) if daily.max else 0 }}%"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h3 class="text-sm font-semibold text-gray-600 uppercase mb-2">Weekly usage</h3>
+        <table class="w-full text-sm text-left bg-white rounded-md shadow overflow-hidden">
+            <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+                <tr>
+                    <th class="px-4 py-2">Week</th>
+                    <th class="px-4 py-2">Events</th>
+                    <th class="px-4 py-2 w-1/2"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for row in weekly.rows %}
+                <tr>
+                    <td class="px-4 py-2 whitespace-nowrap">{{ row.label }}</td>
+                    <td class="px-4 py-2">{{ row.count }}</td>
+                    <td class="px-4 py-2">
+                        <div class="bg-gray-100 rounded-sm h-2">
+                            <div class="bg-blue-500 rounded-sm h-2" style="width: {{ (row.count / weekly.max * 100) if weekly.max else 0 }}%"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
