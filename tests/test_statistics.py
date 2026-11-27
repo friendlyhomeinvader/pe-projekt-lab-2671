@@ -325,6 +325,44 @@ def test_room_usage_zero_row_for_room_with_no_activity(client):
     assert row["booked_hours"] == 0.0
     assert row["maintenance_hours"] == 0.0
     assert row["no_shows"] == 0
+    assert row["occupancy_pct"] == 0.0
+
+
+def test_room_usage_occupancy_pct_relative_to_default_window(client):
+    room = _create_room()
+    day_start = datetime.combine(TODAY, datetime.min.time())
+    _create_booking(
+        room, start_date=day_start, end_date=day_start + timedelta(hours=12)
+    )
+
+    result = room_usage()
+    row = next(r for r in result["rows"] if r["room"].id == room.id)
+
+    assert row["booked_hours"] == 12.0
+    assert row["occupancy_pct"] == 1.7
+
+
+def test_room_usage_occupancy_pct_uses_custom_days_window(client):
+    room = _create_room()
+    day_start = datetime.combine(TODAY, datetime.min.time())
+    _create_booking(
+        room, start_date=day_start, end_date=day_start + timedelta(hours=24)
+    )
+
+    result = room_usage(days=10)
+    row = next(r for r in result["rows"] if r["room"].id == room.id)
+
+    assert result["days"] == 10
+    assert row["booked_hours"] == 24.0
+    assert row["occupancy_pct"] == 10.0
+
+
+def test_room_usage_does_not_return_max_key(client):
+    _create_room()
+
+    result = room_usage()
+
+    assert "max" not in result
 
 
 def test_room_usage_rows_ordered_by_room_code(client):
@@ -482,6 +520,22 @@ def test_rooms_route_auditor_can_access(client, login_as):
 
     assert_status(response, 200)
     assert room.code in response.get_data(as_text=True)
+
+
+def test_rooms_route_renders_occupancy_column_and_percentage(client, login_as):
+    login_as("AUDITOR")
+    room = _create_room()
+    day_start = datetime.combine(TODAY, datetime.min.time())
+    _create_booking(
+        room, start_date=day_start, end_date=day_start + timedelta(hours=12)
+    )
+
+    response = client.get("/statistics/rooms", headers={"HX-Request": "true"})
+
+    assert_status(response, 200)
+    body = response.get_data(as_text=True)
+    assert "Occupancy" in body
+    assert "1.7%" in body
 
 
 def test_rooms_route_admin_can_access(client, login_as):

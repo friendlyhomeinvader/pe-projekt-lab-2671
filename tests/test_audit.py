@@ -102,6 +102,20 @@ def test_auditor_sees_action_entity_and_details(client, login_as):
     assert "cancelled by operator" in body
 
 
+def test_auditor_sees_iso_8601_timestamp(client, login_as):
+    login_as("AUDITOR")
+    _create_log(
+        occurred_at=datetime(2026, 3, 4, 13, 5, 9, tzinfo=timezone.utc).replace(
+            tzinfo=None
+        )
+    )
+
+    response = client.get("/reports-audit")
+
+    assert_status(response, 200)
+    assert "2026-03-04T13:05:09Z" in response.get_data(as_text=True)
+
+
 def test_log_without_actor_renders_system(client, login_as):
     login_as("AUDITOR")
     _create_log(actor_id=None, action="no_show.auto")
