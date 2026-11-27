@@ -158,8 +158,13 @@ def key_usage(days=DEFAULT_USAGE_WINDOW_DAYS):
                 "no_shows": no_shows,
             }
         )
+    total_pickups = len(transactions)
+    total_adhoc = sum(1 for t in transactions if t.booking_id is None)
     return {
         "rows": rows,
         "max": max((row["pickups"] for row in rows), default=0),
         "days": days,
+        "total_pickups": total_pickups,
+        "total_adhoc": total_adhoc,
+        "total_linked": total_pickups - total_adhoc,
     }
