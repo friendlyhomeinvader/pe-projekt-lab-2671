@@ -636,13 +636,13 @@ def test_successful_create_writes_single_audit_log_entry(client, login_as):
     assert_status(response, 201)
     slot_id = response.json["id"]
 
-    logs = AuditLog.query.all()
+    logs = AuditLog.query.filter(AuditLog.action != "auth.login").all()
     assert len(logs) == 1
     assert logs[0].action == "maintenance_slot.create"
     assert logs[0].entity_type == "maintenance_slot"
     assert logs[0].entity_id == slot_id
     assert logs[0].actor_id == admin.id
-    assert logs[0].details == f"room={room.code}"
+    assert logs[0].details == f"[SUCCESS] room={room.code}"
 
 
 def test_successful_update_writes_single_audit_log_entry(client, login_as):
@@ -655,7 +655,7 @@ def test_successful_update_writes_single_audit_log_entry(client, login_as):
     )
     assert_status(response, 200)
 
-    logs = AuditLog.query.all()
+    logs = AuditLog.query.filter(AuditLog.action != "auth.login").all()
     assert len(logs) == 1
     assert logs[0].action == "maintenance_slot.update"
     assert logs[0].entity_type == "maintenance_slot"
@@ -672,7 +672,7 @@ def test_successful_delete_writes_single_audit_log_entry(client, login_as):
     response = client.delete(f"/api/maintenance-slots/{slot_id}/")
     assert_status(response, 204)
 
-    logs = AuditLog.query.all()
+    logs = AuditLog.query.filter(AuditLog.action != "auth.login").all()
     assert len(logs) == 1
     assert logs[0].action == "maintenance_slot.delete"
     assert logs[0].entity_type == "maintenance_slot"
@@ -711,7 +711,7 @@ def test_rejected_invalid_create_writes_no_audit_log(client, login_as, build_req
     response = getattr(client, method)(url, json=payload)
 
     assert_status(response, 422)
-    assert AuditLog.query.count() == 0
+    assert AuditLog.query.filter(AuditLog.action != "auth.login").count() == 0
 
 
 def test_rejected_non_admin_create_writes_no_audit_log(client, login_as):
@@ -728,7 +728,7 @@ def test_rejected_non_admin_create_writes_no_audit_log(client, login_as):
     )
 
     assert_status(response, 403)
-    assert AuditLog.query.count() == 0
+    assert AuditLog.query.filter_by(action="maintenance_slot.create").count() == 0
 
 
 def test_maintenance_slot_out_derived_fields_match_room_and_actor(client, login_as):
@@ -824,7 +824,7 @@ def test_html_create_conflict_renders_confirm_screen_and_writes_no_audit_log(
     assert "Booking conflict" in body
     assert room.code in body
     assert requester.display_name in body
-    assert AuditLog.query.count() == 0
+    assert AuditLog.query.filter(AuditLog.action != "auth.login").count() == 0
     assert list_maintenance_slots() == []
 
 

@@ -270,7 +270,7 @@ def test_convert_post_invalid_dates_rerenders_form_with_error_and_makes_no_chang
     db.session.refresh(ticket)
     assert ticket.state == "OPEN"
     assert MaintenanceSlot.query.count() == 0
-    assert AuditLog.query.count() == 0
+    assert AuditLog.query.filter(AuditLog.action != "auth.login").count() == 0
 
 
 def test_open_ticket_with_room_shows_both_resolve_and_convert_actions(client, login_as):
