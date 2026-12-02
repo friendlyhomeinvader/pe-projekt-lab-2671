@@ -106,10 +106,14 @@ def room_usage(days=DEFAULT_USAGE_WINDOW_DAYS):
             slot.start_date, slot.end_date, window_start, window_end
         )
 
+    window_hours = days * 24
     rows = [
         {
             "room": room,
             "booked_hours": round(booked_hours.get(room.id, 0.0), 1),
+            "occupancy_pct": round(
+                booked_hours.get(room.id, 0.0) / window_hours * 100, 1
+            ),
             "maintenance_hours": round(maintenance_hours.get(room.id, 0.0), 1),
             "no_shows": no_shows.get(room.id, 0),
         }
@@ -117,7 +121,6 @@ def room_usage(days=DEFAULT_USAGE_WINDOW_DAYS):
     ]
     return {
         "rows": rows,
-        "max": max((row["booked_hours"] for row in rows), default=0),
         "days": days,
     }
 
@@ -158,8 +161,13 @@ def key_usage(days=DEFAULT_USAGE_WINDOW_DAYS):
                 "no_shows": no_shows,
             }
         )
+    total_pickups = len(transactions)
+    total_adhoc = sum(1 for t in transactions if t.booking_id is None)
     return {
         "rows": rows,
         "max": max((row["pickups"] for row in rows), default=0),
         "days": days,
+        "total_pickups": total_pickups,
+        "total_adhoc": total_adhoc,
+        "total_linked": total_pickups - total_adhoc,
     }
