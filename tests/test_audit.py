@@ -149,6 +149,8 @@ def test_admin_can_also_reach_reports_audit(client, login_as):
 
 def test_empty_state_shows_fallback_text(client, login_as):
     login_as("AUDITOR")
+    AuditLog.query.delete()
+    db.session.commit()
 
     response = client.get("/reports-audit")
 

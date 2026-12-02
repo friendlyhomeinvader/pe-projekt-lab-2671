@@ -3,7 +3,8 @@ from flask_login import current_user, login_user, logout_user
 from marshmallow import ValidationError
 
 from app.schemas.user import UserIn
-from app.services.auth import authenticate
+from app.services.audit import log_action
+from app.services.auth import authenticate, log_access_denied
 from app.services.nav import can_access_module, find_nav_item, grouped_visible_nav_items
 from app.services.page import render_page
 from app.services.preferences import is_installed, mark_installed
@@ -66,18 +67,39 @@ def register_core_routes(app):
 
     @app.post("/login")
     def login():
-        user = authenticate(
-            request.form.get("username", ""), request.form.get("password", "")
-        )
+        username = request.form.get("username", "")
+        user = authenticate(username, request.form.get("password", ""))
         if user is None:
+            log_action(
+                None,
+                "auth.login",
+                entity_type="user",
+                details=f"username={username}",
+                status="FAILURE",
+            )
             return render_template(
                 "login.html", error="Invalid username or password."
             ), 401
         login_user(user)
+        log_action(
+            user.id,
+            "auth.login",
+            entity_type="user",
+            entity_id=user.id,
+            details=f"username={user.username}",
+        )
         return redirect(url_for("dashboard"))
 
     @app.get("/logout")
     def logout():
+        if current_user.is_authenticated:
+            log_action(
+                current_user.id,
+                "auth.logout",
+                entity_type="user",
+                entity_id=current_user.id,
+                details=f"username={current_user.username}",
+            )
         logout_user()
         return redirect(url_for("dashboard"))
 
@@ -87,8 +109,10 @@ def register_core_routes(app):
         if item is None:
             abort(404)
         if not current_user.is_authenticated:
+            log_access_denied("reason=unauthenticated")
             abort(401)
         if not can_access_module(current_user.role, module):
+            log_access_denied(f"role={current_user.role}; required={module}")
             abort(403)
         return render_page(
             "partials/coming_soon.html",

@@ -51,13 +51,16 @@ def list_audit_logs(
     )
 
 
-def log_action(actor_id, action, entity_type=None, entity_id=None, details=None):
+def log_action(
+    actor_id, action, entity_type=None, entity_id=None, details=None, status="SUCCESS"
+):
+    tagged_details = f"[{status}] {details}" if details else f"[{status}]"
     entry = AuditLog(
         actor_id=actor_id,
         action=action,
         entity_type=entity_type,
         entity_id=entity_id,
-        details=details,
+        details=tagged_details,
         occurred_at=datetime.now(timezone.utc).replace(tzinfo=None),
     )
     db.session.add(entry)

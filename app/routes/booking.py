@@ -4,7 +4,7 @@ from flask import abort, render_template, request
 from flask_login import current_user
 
 from app.services.audit import log_action
-from app.services.auth import role_required
+from app.services.auth import log_access_denied, role_required
 from app.services.booking import (
     cancel_booking,
     create_booking,
@@ -24,8 +24,10 @@ def register_booking_routes(app):
     @app.get("/booking")
     def booking_page():
         if not current_user.is_authenticated:
+            log_access_denied("reason=unauthenticated")
             abort(401)
         if not can_access_module(current_user.role, "booking"):
+            log_access_denied(f"role={current_user.role}; required=booking")
             abort(403)
         min_capacity = request.args.get("min_capacity", type=int)
         feature_ids = [int(v) for v in request.args.getlist("feature_ids")]
