@@ -9,6 +9,11 @@ NAV_ITEMS = [
         "allowed_roles": ("AUDITOR",),
     },
     {
+        "slug": "statistics",
+        "label": "Statistics",
+        "allowed_roles": ("AUDITOR",),
+    },
+    {
         "slug": "user-management",
         "label": "User Management",
         "allowed_roles": ("ADMIN",),
